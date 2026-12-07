@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Новые горизонты</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    /* Переменные для поддержки светлой и темной темы Telegram */
+    :root {
+      --bg-color: var(--tg-theme-bg-color, #F2F2F7);
+      --text-color: var(--tg-theme-text-color, #000000);
+      --secondary-text: var(--tg-theme-hint-color, #8E8E93);
+      --button-color: var(--tg-theme-button-color, #007AFF);
+      --button-text: var(--tg-theme-button-text-color, #FFFFFF);
+      --card-bg: var(--tg-theme-secondary-bg-color, #FFFFFF);
+      --link-color: var(--tg-theme-link-color, #007AFF);
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+      --border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --border-color: rgba(255, 255, 255, 0.15);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      padding-top: calc(var(--safe-top) + 60px);
+      padding-bottom: calc(var(--safe-bottom) + 140px); /* Отступ под футер и навигацию */
+      overflow-x: hidden;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* Шапка */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--safe-top) + 50px);
+      background: var(--bg-color); /* Fallback */
+      background: rgba(var(--tg-theme-bg-color), 0.85); 
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      z-index: 100;
+      border-bottom: 0.5px solid var(--border-color);
+    }
+    .secret-header { cursor: pointer; user-select: none; }
+
+    /* Контент вкладок */
+    .tab-content { display: none; padding: 16px; animation: fadeIn 0.3s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Карточки */
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    /* Элементы формы */
+    .btn {
+      background: var(--button-color);
+      color: var(--button-text);
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 17px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:active { opacity: 0.8; }
+    
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 8px; color: var(--secondary-text); }
+    .form-select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      font-size: 17px;
+      background: var(--bg-color);
+      color: var(--text-color);
+      outline: none;
+      appearance: none;
+    }
+
+    /* Лоадер */
+    .loader { display: none; flex-direction: column; align-items: center; padding: 40px 20px; text-align: center; }
+    .loader.active { display: flex; }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--button-color);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Результаты стран */
+    .country-card { margin-bottom: 20px; }
+    .country-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .country-name { font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .match-badge { background: rgba(0, 122, 255, 0.1); color: var(--button-color); padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+    .short-desc { font-size: 15px; line-height: 1.4; color: var(--text-color); opacity: 0.9; margin-bottom: 12px; }
+
+    /* Платный блок */
+    .paid-block {
+      position: relative;
+      background: var(--bg-color);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px dashed var(--border-color);
+      overflow: hidden;
+    }
+    .paid-block.blurred .full-plan-content { filter: blur(6px); user-select: none; pointer-events: none; opacity: 0.5; }
+    .unlock-overlay {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.02);
+      z-index: 10; text-align: center; padding: 20px;
+    }
+    .unlock-icon { font-size: 28px; margin-bottom: 8px; }
+    .unlock-text { font-size: 14px; font-weight: 600; color: var(--secondary-text); }
+
+    /* Чат */
+    .chat-container { display: flex; flex-direction: column; height: calc(100vh - 220px); min-height: 400px; }
+    .chat-messages { flex: 1; overflow-y: auto; padding-bottom: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .message { max-width: 85%; padding: 12px 16px; border-radius: 18px; font-size: 16px; line-height: 1.4; word-wrap: break-word; }
+    .message.user { align-self: flex-end; background: var(--button-color); color: var(--button-text); border-bottom-right-radius: 4px; }
+    .message.ai { align-self: flex-start; background: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color); border-bottom-left-radius: 4px; }
+    
+    .chat-input-area { display: flex; gap: 8px; padding-top: 12px; border-top: 0.5px solid var(--border-color); }
+    .chat-input { flex: 1; padding: 10px 14px; border-radius: 20px; border: 1px solid var(--border-color); font-size: 16px; outline: none; background: var(--card-bg); color: var(--text-color); }
+    .chat-send { background: var(--button-color); color: var(--button-text); border: none; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; }
+
+    /* Футер (Юридический) */
+    .legal-footer {
+      margin-top: 30px;
+      padding: 20px 16px;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+    }
+    .legal-text {
+      font-size: 11px;
+      color: var(--secondary-text);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .legal-link {
+      font-size: 13px;
+      color: var(--link-color);
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .legal-link:hover { text-decoration: underline; }
+
+    /* Модальное окно Оферты */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(5px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-content {
+      background: var(--card-bg);
+      width: 100%;
+      max-height: 80vh;
+      border-radius: 16px;
+      padding: 24px;
+      overflow-y: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      position: relative;
+    }
+    .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 16px; color: var(--text-color); }
+    .modal-body { font-size: 14px; line-height: 1.6; color: var(--text-color); white-space: pre-line; }
+    .modal-close {
+      margin-top: 20px;
+      width: 100%;
+      background: var(--bg-color);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Навигация */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: calc(50px + var(--safe-bottom));
+      background: var(--card-bg);
+      border-top: 0.5px solid var(--border-color);
+      display: flex;
+      padding-bottom: var(--safe-bottom);
+      z-index: 90;
+    }
+    .nav-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 500; color: var(--secondary-text); cursor: pointer;
+    }
+    .nav-item.active { color: var(--button-color); }
+    .nav-icon { font-size: 22px; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- Шапка -->
+  <div class="header">
+    <div id="main-title" class="secret-header">Новые горизонты</div>
+  </div>
+
+  <!-- Вкладка: План -->
+  <div id="tab-plan" class="tab-content active">
+    <div id="quiz-view">
+      <div class="card">
+        <h2 style="margin-top: 0; font-size: 22px;">Подбор страны</h2>
+        <p style="color: var(--secondary-text); font-size: 15px; margin-bottom: 20px;">Ответьте на вопросы, ИИ составит план.</p>
+        
+        <div class="form-group">
+          <label class="form-label">Бюджет на 3 месяца</label>
+          <select class="form-select" id="q-budget">
+            <option value="Низкий (до $3000)">Низкий (до $3000)</option>
+            <option value="Средний ($3000 - $8000)" selected>Средний ($3000 - $8000)</option>
+            <option value="Высокий (более $8000)">Высокий (более $8000)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Климат</label>
+          <select class="form-select" id="q-climate">
+            <option value="Теплый">Теплый</option>
+            <option value="Умеренный" selected>Умеренный</option>
+            <option value="Холодный">Холодный</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Цель</label>
+          <select class="form-select" id="q-goal">
+            <option value="Работа">Работа</option>
+            <option value="Учеба">Учеба</option>
+            <option value="Безопасность" selected>Безопасность</option>
+          </select>
+        </div>
+        <button class="btn" onclick="submitQuiz()">Получить план</button>
+      </div>
+    </div>
+
+    <div id="loader-view" class="loader">
+      <div class="spinner"></div>
+      <div style="font-weight: 600; color: var(--secondary-text);">Анализируем данные...</div>
+    </div>
+
+    <div id="results-view" style="display: none;">
+      <h2 style="font-size: 22px; margin-bottom: 16px;">Ваши совпадения</h2>
+      <div id="countries-container"></div>
+      <button class="btn" style="background: var(--secondary-text); margin-top: 20px;" onclick="resetQuiz()">Начать заново</button>
+    </div>
+  </div>
+
+  <!-- Вкладка: Поддержка -->
+  <div id="tab-support" class="tab-content">
+    <div class="card chat-container">
+      <div id="chat-messages" class="chat-messages">
+        <div class="message ai">Здравствуйте! Я ваш психолог по адаптации. Переезд — это стресс, но мы справимся. Что вас беспокоит сегодня?</div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" class="chat-input" placeholder="Сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button class="chat-send" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Юридический футер -->
+  <div class="legal-footer">
+    <div class="legal-text">
+      Исполнитель: Самозанятый Михлин Максим Дмитриевич, ИНН 781626043404<br>
+      Почта: mihlinmaksim2811@gmail.com<br>
+      Тариф: Полный персонализированный план (490 ₽), доступ мгновенно после оплаты.
+    </div>
+    <div class="legal-link" onclick="openOfferModal()">Публичная оферта и условия возврата</div>
+  </div>
+
+  <!-- Модальное окно Оферты -->
+  <div id="offer-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-title">Публичная оферта</div>
+      <div class="modal-body">
+Договор на оказание информационно-консультационных услуг.
+
+1. Предмет договора: Исполнитель (Михлин М.Д.) обязуется предоставить Заказчику цифровой контент (персонализированный план релокации), сгенерированный с помощью ИИ, а Заказчик обязуется оплатить эти услуги.
+
+2. Порядок оплаты: Стоимость услуги составляет 490 рублей. Оплата производится безналичным способом через платежный шлюз Robokassa. Моментом оплаты считается зачисление средств на счет Исполнителя.
+
+3. Порядок предоставления услуг: Доступ к полному отчету (платному блоку) предоставляется автоматически и мгновенно после подтверждения оплаты системой. Услуга считается оказанной в момент предоставления доступа к цифровому контенту.
+
+4. Возврат средств: В соответствии с законодательством РФ, возврат средств за качественно оказанные услуги по предоставлению цифрового контента, начатому до момента оплаты, не производится. Возврат возможен только в случае технического сбоя, препятствующего получению услуги. Для запроса возврата пишите на mihlinmaksim2811@gmail.com.
+      </div>
+      <button class="btn modal-close" onclick="closeOfferModal()">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Нижняя навигация -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('plan')">
+      <div class="nav-icon">✈️</div>
+      <div>План</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('support')">
+      <div class="nav-icon">💬</div>
+      <div>Поддержка</div>
+    </div>
+  </div>
+
+  <script>
+    // Инициализация Telegram WebApp
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    tg.ready();
+
+    // История чата
+    let chatHistory = [
+      { role: 'assistant', content: 'Здравствуйте! Я ваш психолог по адаптации. Переезд — это стресс, но мы справимся. Что вас беспокоит сегодня?' }
+    ];
+
+    // Переключение вкладок
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      const navItems = document.querySelectorAll('.nav-item');
+      if (tabName === 'plan') navItems[0].classList.add('active');
+      else navItems[1].classList.add('active');
+    }
+
+    // --- ЛОГИКА КВИЗА ---
+    async function submitQuiz() {
+      const payload = {
+        budget: document.getElementById('q-budget').value,
+        climate: document.getElementById('q-climate').value,
+        goal: document.getElementById('q-goal').value
+      };
+
+      document.getElementById('quiz-view').style.display = 'none';
+      document.getElementById('loader-view').classList.add('active');
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'relocation', payload })
+        });
+        const data = await response.json();
+
+        if (data.error) throw new Error(data.error);
+
+        let cleanJson = data.result.replace(/```json/g, '').replace(/```/g, '').trim();
+        const result = JSON.parse(cleanJson);
+
+        renderCountries(result.countries);
+        document.getElementById('loader-view').classList.remove('active');
+        document.getElementById('results-view').style.display = 'block';
+      } catch (error) {
+        alert('Ошибка: ' + error.message);
+        document.getElementById('loader-view').classList.remove('active');
+        document.getElementById('quiz-view').style.display = 'block';
+      }
+    }
+
+    function renderCountries(countries) {
+      const container = document.getElementById('countries-container');
+      container.innerHTML = '';
+
+      countries.forEach((country, index) => {
+        const card = document.createElement('div');
+        card.className = 'card country-card';
+        card.innerHTML = `
+          <div class="country-header">
+            <div class="country-name"><span>${country.flag}</span> ${country.name}</div>
+            <div class="match-badge">${country.match}</div>
+          </div>
+          <div class="short-desc">${country.shortDesc}</div>
+          
+          <div class="paid-block blurred" id="paid-block-${index}">
+            <div class="full-plan-content">
+              <strong style="font-size: 16px; display: block; margin-bottom: 8px;">📋 Полный план:</strong>
+              <div style="font-size: 14px; line-height: 1.5; white-space: pre-wrap;">${country.fullPlan}</div>
+            </div>
+            <div class="unlock-overlay">
+              <div class="unlock-icon">🔒</div>
+              <div class="unlock-text">Доступно в полной версии (490 ₽)</div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function resetQuiz() {
+      document.getElementById('results-view').style.display = 'none';
+      document.getElementById('quiz-view').style.display = 'block';
+    }
+
+    // --- СЕКРЕТНЫЙ КЛИК АДМИНА ---
+    let headerClicks = 0;
+    let lastClickTime = 0;
+    
+    document.getElementById('main-title').addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastClickTime < 800) {
+        headerClicks++;
+      } else {
+        headerClicks = 1;
+      }
+      lastClickTime = now;
+
+      if (headerClicks >= 5) {
+        const blurredBlocks = document.querySelectorAll('.paid-block');
+        blurredBlocks.forEach(block => {
+          block.classList.remove('blurred');
+          const overlay = block.querySelector('.unlock-overlay');
+          if (overlay) overlay.style.display = 'none';
+        });
+        tg.showPopup({ title: 'Admin Mode', message: 'Платный контент разблокирован.' });
+        headerClicks = 0;
+      }
+    });
+
+    // --- ЛОГИКА ЧАТА (ПСИХОЛОГ) ---
+    async function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      addMessageToUI('user', text);
+      chatHistory.push({ role: 'user', content: text });
+
+      // Индикатор печати
+      const chatContainer = document.getElementById('chat-messages');
+      const typingId = 'typing-' + Date.now();
+      const typingDiv = document.createElement('div');
+      typingDiv.id = typingId;
+      typingDiv.className = 'message ai';
+      typingDiv.innerText = 'Печатает...';
+      chatContainer.appendChild(typingDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      try {
+        // ИЗМЕНЕНИЕ ЗДЕСЬ: payload теперь равен напрямую chatHistory
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            type: 'psychologist', 
+            payload: chatHistory 
+          })
+        });
+        
+        const data = await response.json();
+        const typingEl = document.getElementById(typingId);
+        if (typingEl) typingEl.remove();
+
+        if (data.error) throw new Error(data.error);
+
+        const aiResponse = data.result;
+        addMessageToUI('ai', aiResponse);
+        chatHistory.push({ role: 'assistant', content: aiResponse });
+
+      } catch (error) {
+        const typingEl = document.getElementById(typingId);
+        if (typingEl) typingEl.remove();
+        addMessageToUI('ai', 'Ошибка соединения. Попробуйте позже.');
+      }
+    }
+
+    function addMessageToUI(role, text) {
+      const chatContainer = document.getElementById('chat-messages');
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `message ${role}`;
+      msgDiv.innerText = text;
+      chatContainer.appendChild(msgDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // --- МОДАЛЬНОЕ ОКНО ---
+    function openOfferModal() {
+      document.getElementById('offer-modal').classList.add('open');
+    }
+    function closeOfferModal() {
+      document.getElementById('offer-modal').classList.remove('open');
+    }
+  </script>
+</body>
+</html>
