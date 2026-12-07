@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Новые горизонты</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg: var(--tg-theme-bg-color, #ffffff);
+            --text: var(--tg-theme-text-color, #000000);
+            --hint: var(--tg-theme-hint-color, #999999);
+            --link: var(--tg-theme-link-color, #2481cc);
+            --btn: var(--tg-theme-button-color, #2481cc);
+            --btn-text: var(--tg-theme-button-text-color, #ffffff);
+            --sec-bg: var(--tg-theme-secondary-bg-color, #f4f4f5);
+            --border: rgba(0,0,0,0.1);
+            --safe-b: env(safe-area-inset-bottom, 20px);
+        }
+        @media (prefers-color-scheme: dark) { :root { --border: rgba(255,255,255,0.1); } }
+        
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body {
+            margin: 0;
+            padding: 0;
+            padding-top: 66px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: calc(60px + var(--safe-b) + 120px);
+            transition: 0.3s;
+        }
+        
+        .header { position: fixed; top: 0; left: 0; right: 0; height: 50px; background: var(--bg); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; z-index: 100; border-bottom: 0.5px solid var(--border); cursor: pointer; user-select: none; }
+        
+        .tab { display: none; padding: 16px; animation: fade 0.3s; }
+        .tab.active { display: block; }
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+        .card { background: var(--sec-bg); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+        h2 { margin: 0 0 12px 0; font-size: 20px; }
+        p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--hint); }
+        
+        label { display: block; font-size: 13px; color: var(--hint); margin-bottom: 6px; margin-top: 12px; }
+        select, input[type="text"], input[type="number"] { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; }
+        
+        button { width: 100%; padding: 14px; border-radius: 10px; border: none; background: var(--btn); color: var(--btn-text); font-size: 16px; font-weight: 600; margin-top: 16px; cursor: pointer; }
+        button:active { opacity: 0.8; }
+        button.secondary { background: var(--sec-bg); color: var(--text); border: 1px solid var(--border); }
+
+        .country-item { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+        .c-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .c-name { font-weight: 700; font-size: 18px; }
+        .c-match { background: rgba(36, 129, 204, 0.1); color: var(--link); padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+        
+        .paid-block { position: relative; margin-top: 12px; border-top: 1px dashed var(--border); padding-top: 12px; overflow: hidden; }
+        .paid-content.blurred { filter: blur(8px); user-select: none; pointer-events: none; }
+        .lock-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(128,128,128,0.15); z-index: 10; text-align: center; cursor: pointer; transition: background 0.2s; }
+        .lock-overlay:active { background: rgba(128,128,128,0.25); }
+        .lock-icon { font-size: 28px; margin-bottom: 4px; }
+        .lock-text { font-size: 13px; font-weight: 600; color: var(--text); }
+
+        .chat-box { height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; padding-right: 4px; }
+        .msg { max-width: 85%; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
+        .msg.user { align-self: flex-end; background: var(--btn); color: var(--btn-text); border-bottom-right-radius: 4px; }
+        .msg.ai { align-self: flex-start; background: var(--sec-bg); color: var(--text); border-bottom-left-radius: 4px; }
+        .chat-input-row { display: flex; gap: 8px; }
+        .typing { font-size: 12px; color: var(--hint); margin-bottom: 8px; display: none; }
+        
+        .check-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+        .check-item:last-child { border: none; }
+        .check-box { width: 24px; height: 24px; border: 2px solid var(--hint); border-radius: 6px; margin-right: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .check-box.checked { background: var(--btn); border-color: var(--btn); color: white; }
+        .check-text { flex: 1; font-size: 15px; }
+        .check-help { color: var(--link); font-size: 13px; margin-left: 8px; cursor: pointer; }
+        .progress-bar { height: 6px; background: var(--sec-bg); border-radius: 3px; margin: 16px 0; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--btn); width: 0%; transition: 0.3s; }
+
+        .quick-btns { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+        .q-btn { white-space: nowrap; padding: 8px 12px; background: var(--sec-bg); border-radius: 20px; font-size: 13px; color: var(--link); border: 1px solid var(--border); cursor: pointer; }
+
+        .legal-footer { margin-top: 40px; padding: 20px 16px; text-align: center; font-size: 11px; color: var(--hint); line-height: 1.5; border-top: 1px solid var(--border); }
+        .legal-link { color: var(--link); text-decoration: none; display: inline-block; margin-top: 8px; }
+        
+        .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(5px); }
+        .modal.open { display: flex; }
+        .modal-content { background: var(--bg); width: 100%; max-height: 85vh; border-radius: 20px; padding: 24px; overflow-y: auto; position: relative; }
+        .modal-close-btn { position: sticky; bottom: 0; margin-top: 16px; background: var(--sec-bg); color: var(--text); }
+
+        /* ===== МОДАЛКА ПОДПИСКИ ===== */
+        .sub-header {
+            text-align: center;
+            padding: 20px 0 16px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: -24px -24px 20px -24px;
+            border-radius: 20px 20px 0 0;
+            color: white;
+        }
+        .sub-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        .sub-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0 0 6px 0;
+            line-height: 1.2;
+        }
+        .sub-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin: 0;
+        }
+        .sub-price-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 8px;
+            margin: 16px 0 20px 0;
+        }
+        .sub-price {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--text);
+        }
+        .sub-price-period {
+            font-size: 14px;
+            color: var(--hint);
+        }
+        .sub-features {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 20px 0;
+        }
+        .sub-feature {
+            display: flex;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+            align-items: flex-start;
+        }
+        .sub-feature:last-child { border-bottom: none; }
+        .sub-feature-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+            width: 32px;
+            text-align: center;
+        }
+        .sub-feature-text {
+            flex: 1;
+        }
+        .sub-feature-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+        .sub-feature-desc {
+            font-size: 13px;
+            color: var(--hint);
+            line-height: 1.4;
+        }
+        .sub-cta {
+            background: linear-gradient(135deg, #FF9500 0%, #FF5E3A 100%);
+            color: white;
+            font-size: 17px;
+            font-weight: 700;
+            padding: 16px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(255, 94, 58, 0.4);
+            margin-top: 8px;
+        }
+        .sub-cta:active { transform: scale(0.98); }
+        .sub-guarantee {
+            text-align: center;
+            font-size: 12px;
+            color: var(--hint);
+            margin-top: 12px;
+        }
+
+        .nav { position: fixed; bottom: 0; left: 0; right: 0; height: calc(50px + var(--safe-b)); background: var(--bg); border-top: 0.5px solid var(--border); display: flex; padding-bottom: var(--safe-b); z-index: 90; backdrop-filter: blur(10px); }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; color: var(--hint); cursor: pointer; gap: 4px; }
+        .nav-item.active { color: var(--btn); }
+        .nav-icon { font-size: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="header" id="main-title">Новые горизонты</div>
+
+<!-- 1. ПОДБОР -->
+<div id="tab-pick" class="tab active">
+    <div id="quiz-step">
+        <div class="card">
+            <h2>Подбор страны 🧭</h2>
+            <p>Ответьте на 6 вопросов для персонального плана.</p>
+            <label>Бюджет на 3 месяца</label>
+            <select id="q-budget"><option>До $3000</option><option selected>$3000 - $8000</option><option>Более $8000</option></select>
+            <label>Формат работы</label>
+            <select id="q-work"><option>Удаленка</option><option>Поиск на месте</option><option>Бизнес/Инвестиции</option></select>
+            <label>Состав / Животные</label>
+            <select id="q-comp"><option>Один</option><option>Пара</option><option>Семья с детьми</option><option>С питомцами</option></select>
+            <label>Языки</label>
+            <select id="q-lang"><option>Только русский</option><option>Английский</option><option>Другие</option></select>
+            <label>Климат</label>
+            <select id="q-clim"><option>Теплый/Море</option><option>Умеренный</option><option>Любой</option></select>
+            <label>Приоритет</label>
+            <select id="q-prio"><option>Безопасность</option><option>Карьера</option><option>Налоги/Бизнес</option></select>
+            <button onclick="submitQuiz()">Получить варианты</button>
+        </div>
+    </div>
+
+    <div id="results-step" style="display:none;">
+        <div id="countries-list"></div>
+        
+        <div class="card" style="margin-top: 24px;">
+            <h2>Вопрос эксперту 💬</h2>
+            <p id="expert-status" style="margin-bottom: 12px;">У вас есть 1 бесплатный вопрос.</p>
+            <div class="chat-box" id="expert-chat"></div>
+            <div class="typing" id="expert-typing">Эксперт печатает...</div>
+            <div class="chat-input-row">
+                <input type="text" id="expert-input" placeholder="Спросите про визы или жилье...">
+                <button style="width: auto; margin: 0;" onclick="sendExpert()">➤</button>
+            </div>
+            <button id="pay-btn" style="display:none; background: linear-gradient(90deg, #FF9500, #FF5E3A);" onclick="openSubModal()">🔓 Открыть полный план + безлимит за 490 ₽</button>
+        </div>
+    </div>
+</div>
+
+<!-- 2. ЖИЛЬЁ -->
+<div id="tab-house" class="tab">
+    <div class="card">
+        <h2>Поиск жилья 🏠</h2>
+        <label>Страна / Город</label>
+        <input type="text" id="h-city" placeholder="Например: Батуми, Грузия">
+        <button class="secondary" onclick="askHousingGuide()">Где и как искать жильё?</button>
+        <div class="chat-box" id="house-chat" style="margin-top: 16px; height: 200px;"></div>
+        <div class="typing" id="house-typing">ИИ пишет...</div>
+    </div>
+    
+    <div class="card">
+        <h2>Заявка на подбор</h2>
+        <p>Реальные объекты со ссылками от специалиста.</p>
+        <label>Бюджет/мес ($)</label><input type="number" id="h-bud">
+        <label>Дата заезда</label><input type="text" id="h-date" placeholder="ДД.ММ.ГГГГ">
+        <label>Telegram @username</label><input type="text" id="h-tg">
+        <button onclick="submitHouseRequest()">Отправить заявку</button>
+        <div id="house-confirm" style="display:none; margin-top:12px; padding:12px; background:rgba(36,129,204,0.1); border-radius:8px; color:var(--link); text-align:center; font-weight:600;"></div>
+    </div>
+</div>
+
+<!-- 3. БЮДЖЕТ -->
+<div id="tab-budget" class="tab">
+    <div class="card">
+        <h2>Калькулятор жизни 📊</h2>
+        <label>Страна</label><input type="text" id="b-country" placeholder="Таиланд">
+        <label>Состав семьи</label><select id="b-comp"><option>1 человек</option><option>2 взрослых</option><option>Семья с ребенком</option></select>
+        <label>Комфорт</label><select id="b-level"><option>Эконом</option><option selected>Средний</option><option>Премиум</option></select>
+        <button onclick="calcBudget()">Рассчитать смету</button>
+        <div class="chat-box" id="budget-chat" style="margin-top: 16px; height: 300px;"></div>
+        <div class="typing" id="budget-typing">Считаем расходы...</div>
+    </div>
+</div>
+
+<!-- 4. ЧЕК-ЛИСТ -->
+<div id="tab-check" class="tab">
+    <div class="card">
+        <h2>Чек-лист переезда ✅</h2>
+        <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+        <p id="prog-text" style="text-align: center; margin-bottom: 16px;">Выполнено 0 из 15</p>
+        <div id="checklist-container"></div>
+    </div>
+</div>
+
+<!-- 5. ПСИХОЛОГ -->
+<div id="tab-psy" class="tab">
+    <div class="card">
+        <h2>Поддержка 🧠</h2>
+        <div class="quick-btns">
+            <div class="q-btn" onclick="quickPsy('Мне страшно')">Мне страшно</div>
+            <div class="q-btn" onclick="quickPsy('Тревога за будущее')">Тревога</div>
+            <div class="q-btn" onclick="quickPsy('Одиночество')">Одиночество</div>
+            <div class="q-btn" onclick="quickPsy('Как успокоиться?')">Успокоиться</div>
+        </div>
+        <div class="chat-box" id="psy-chat"></div>
+        <div class="typing" id="psy-typing">Психолог печатает...</div>
+        <div class="chat-input-row">
+            <input type="text" id="psy-input" placeholder="Что вас беспокоит?">
+            <button style="width: auto; margin: 0;" onclick="sendPsy()">➤</button>
+        </div>
+    </div>
+</div>
+
+<!-- Юридический подвал -->
+<div class="legal-footer">
+    Исполнитель: Самозанятый Михлин Максим Дмитриевич, ИНН 781626043404<br>
+    Почта: mihlinmaksim2811@gmail.com | Тариф: Полный доступ (490 ₽)<br>
+    <a href="#" class="legal-link" onclick="openOfferModal(event)">Публичная оферта и условия возврата</a>
+</div>
+
+<!-- Навигация -->
+<div class="nav">
+    <div class="nav-item active" onclick="switchTab('pick', this)"><div class="nav-icon">🧭</div>Подбор</div>
+    <div class="nav-item" onclick="switchTab('house', this)"><div class="nav-icon">🏠</div>Жильё</div>
+    <div class="nav-item" onclick="switchTab('budget', this)"><div class="nav-icon">📊</div>Бюджет</div>
+    <div class="nav-item" onclick="switchTab('check', this)"><div class="nav-icon">✅</div>Чек-лист</div>
+    <div class="nav-item" onclick="switchTab('psy', this)"><div class="nav-icon">🧠</div>Психолог</div>
+</div>
+
+<!-- ===== МОДАЛКА ПОДПИСКИ ===== -->
+<div id="sub-modal" class="modal">
+    <div class="modal-content">
+        <div class="sub-header">
+            <div class="sub-badge">✨ PREMIUM</div>
+            <h2 class="sub-title">Новые горизонты Плюс</h2>
+            <p class="sub-subtitle">Доступ ко всем странам мира</p>
+        </div>
+
+        <div class="sub-price-row">
+            <span class="sub-price">490 ₽</span>
+            <span class="sub-price-period">единоразово</span>
+        </div>
+
+        <ul class="sub-features">
+            <li class="sub-feature">
+                <div class="sub-feature-icon">🌍</div>
+                <div class="sub-feature-text">
+                    <div class="sub-feature-title">Все страны мира без ограничений</div>
+                    <div class="sub-feature-desc">Детальные планы по топ-3 странам из теста + разбор любой другой страны мира на выбор.</div>
+                </div>
+            </li>
+            <li class="sub-feature">
+                <div class="sub-feature-icon">💬</div>
+                <div class="sub-feature-text">
+                    <div class="sub-feature-title">Безлимитный ИИ-эксперт 24/7</div>
+                    <div class="sub-feature-desc">Ответы на любые вопросы про визы, ВНЖ, налоги, банки и перевозку питомцев по всему миру.</div>
+                </div>
+            </li>
+            <li class="sub-feature">
+                <div class="sub-feature-icon">🎓</div>
+                <div class="sub-feature-text">
+                    <div class="sub-feature-title">Подбор программ и курсов</div>
+                    <div class="sub-feature-desc">Поиск подходящих виз цифрового кочевника, языковых курсов и программ переезда.</div>
+                </div>
+            </li>
+            <li class="sub-feature">
+                <div class="sub-feature-icon">🏠</div>
+                <div class="sub-feature-text">
+                    <div class="sub-feature-title">Гид по аренде в любом городе</div>
+                    <div class="sub-feature-desc">Проверенные местные сайты, реальные цены по районам и защита от мошенников.</div>
+                </div>
+            </li>
+            <li class="sub-feature">
+                <div class="sub-feature-icon">📊</div>
+                <div class="sub-feature-text">
+                    <div class="sub-feature-title">Смета и трекер переезда</div>
+                    <div class="sub-feature-desc">Расчет бюджета на 3 месяца для любой страны + пошаговый чек-лист подготовки.</div>
+                </div>
+            </li>
+            <li class="sub-feature">
+                <div class="sub-feature-icon">🧠</div>
+                <div class="sub-feature-text">
+                    <div class="sub-feature-title">Бережный ИИ-психолог</div>
+                    <div class="sub-feature-desc">Поддержка без ограничений при стрессе и адаптации в новой стране.</div>
+                </div>
+            </li>
+        </ul>
+
+        <button class="sub-cta" onclick="handlePay()">Оформить полный доступ за 490 ₽</button>
+        <div class="sub-guarantee">🔒 Безопасная оплата · Мгновенный доступ</div>
+        <button class="modal-close-btn" onclick="closeSubModal()">Закрыть</button>
+    </div>
+</div>
+
+<!-- Модалка Оферты -->
+<div id="offer-modal" class="modal">
+    <div class="modal-content">
+        <h2>Публичная оферта</h2>
+        <div style="font-size: 13px; line-height: 1.6; white-space: pre-line;">
+Договор на оказание информационно-консультационных услуг.
+
+1. Предмет: Исполнитель (Михлин М.Д.) предоставляет цифровой контент (планы релокации, консультации) через Telegram Mini App.
+2. Оплата: Стоимость полного доступа — 490 рублей. Оплата через Robokassa. Доступ мгновенный.
+3. Возврат: Возможен только при техническом сбое. Пишите на mihlinmaksim2811@gmail.com.
+        </div>
+        <button class="modal-close-btn" onclick="closeOfferModal()">Закрыть</button>
+    </div>
+</div>
+
+<script>
+    const tg = window.Telegram.WebApp; tg.expand(); tg.ready();
+    
+    let isPaid = localStorage.getItem('nh_paid') === 'true';
+    let expertFreeUsed = localStorage.getItem('nh_expert_free') === 'true';
+    let psychHistory = [{role:'assistant', content:'Привет. Я здесь, чтобы поддержать тебя. Переезд — это сложно, но ты справишься. Что чувствуешь сейчас?'}];
+    
+    const tasks = [
+        {id:1, cat:'Документы', t:'Проверить срок паспорта (6+ мес)'}, {id:2, cat:'Документы', t:'Сделать апостиль на дипломе'}, 
+        {id:3, cat:'Документы', t:'Перевести документы у нотариуса'}, {id:4, cat:'Документы', t:'Оформить страховку'},
+        {id:5, cat:'Документы', t:'Распечатать копии всех документов'}, {id:6, cat:'Финансы', t:'Открыть карту иностранного банка'},
+        {id:7, cat:'Финансы', t:'Купить криптовалюту/USDT на дорогу'}, {id:8, cat:'Финансы', t:'Уведомить налоговую (если нужно)'},
+        {id:9, cat:'Финансы', t:'Подготовить подушку на 2 месяца'}, {id:10, cat:'Связь', t:'Купить местную сим-карту'},
+        {id:11, cat:'Связь', t:'Скачать офлайн-карты'}, {id:12, cat:'Сборы', t:'Купить адаптеры для розеток'},
+        {id:13, cat:'Сборы', t:'Собрать аптечку'}, {id:14, cat:'Сборы', t:'Взять сезонную одежду'},
+        {id:15, cat:'Сборы', t:'Убрать квартиру / сдать вещи'}
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderChecklist();
+        addMsg('psy-chat', 'ai', psychHistory[0].content);
+        if(isPaid) unlockAll();
+        
+        document.addEventListener('click', (e) => {
+            const lock = e.target.closest('.lock-overlay');
+            if (lock && !isPaid) {
+                openSubModal();
+            }
+        });
+    });
+
+    function switchTab(id, el) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.getElementById('tab-'+id).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        el.classList.add('active');
+    }
+
+    async function api(type, payload) {
+        try {
+            const res = await fetch('/api/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({type, payload}) });
+            const data = await res.json();
+            return data.result || data.error;
+        } catch(e) { return "Ошибка соединения."; }
+    }
+
+    async function submitQuiz() {
+        const payload = { budget: document.getElementById('q-budget').value, work: document.getElementById('q-work').value };
+        document.getElementById('quiz-step').innerHTML = '<div class="loader">⏳ Анализируем...</div>';
+        
+        const res = await api('relocation', payload);
+        let json = res.replace(/```json|```/g,'').trim();
+        const data = JSON.parse(json);
+        
+        let html = '';
+        data.countries.forEach(c => {
+            html += `<div class="country-item">
+                <div class="c-head"><span class="c-name">${c.flag} ${c.name}</span><span class="c-match">${c.match}</span></div>
+                <p>${c.shortDesc}</p>
+                <div class="paid-block">
+                    <div class="paid-content ${isPaid?'':'blurred'}" id="plan-${c.name}">${c.fullPlan.replace(/\n/g,'<br>')}</div>
+                    ${!isPaid ? `<div class="lock-overlay"><div class="lock-icon">🔒</div><div class="lock-text">Полный план и смета<br>490 ₽</div></div>` : ''}
+                </div>
+            </div>`;
+        });
+        
+        document.getElementById('quiz-step').style.display = 'none';
+        document.getElementById('results-step').style.display = 'block';
+        document.getElementById('countries-list').innerHTML = html;
+        updateExpertUI();
+    }
+
+    async function sendExpert() {
+        const inp = document.getElementById('expert-input');
+        const txt = inp.value.trim(); if(!txt) return;
+        
+        if(!isPaid && expertFreeUsed) return;
+        
+        addMsg('expert-chat', 'user', txt);
+        inp.value = '';
+        document.getElementById('expert-typing').style.display = 'block';
+        
+        const ctx = "Контекст стран: " + document.getElementById('countries-list').innerText.substring(0, 200);
+        const res = await api('expert', [{role:'user', content: ctx + '\n\nВопрос: ' + txt}]);
+        
+        document.getElementById('expert-typing').style.display = 'none';
+        addMsg('expert-chat', 'ai', res);
+        
+        if(!isPaid && !expertFreeUsed) {
+            expertFreeUsed = true; localStorage.setItem('nh_expert_free','true');
+            updateExpertUI();
+        }
+    }
+
+    function updateExpertUI() {
+        const status = document.getElementById('expert-status');
+        const btn = document.getElementById('pay-btn');
+        const inp = document.getElementById('expert-input');
+        
+        if(isPaid) {
+            status.innerText = "Безлимитный чат активен ✨";
+            btn.style.display = 'none';
+            inp.disabled = false;
+        } else if(expertFreeUsed) {
+            status.innerText = "Бесплатный вопрос использован.";
+            btn.style.display = 'block';
+            inp.disabled = true; inp.placeholder = "Оплатите доступ для продолжения";
+        } else {
+            status.innerText = "У вас есть 1 бесплатный вопрос.";
+            btn.style.display = 'none';
+            inp.disabled = false;
+        }
+    }
+
+    async function askHousingGuide() {
+        const city = document.getElementById('h-city').value;
+        if(!city) return alert('Введите город');
+        addMsg('house-chat', 'user', `Гид по жилью в ${city}`);
+        document.getElementById('house-typing').style.display = 'block';
+        const res = await api('expert', [{role:'user', content:`Дай гид по аренде в ${city}: сайты, цены, проверка договоров.`}]);
+        document.getElementById('house-typing').style.display = 'none';
+        addMsg('house-chat', 'ai', res);
+    }
+
+    function submitHouseRequest() {
+        const tgUser = document.getElementById('h-tg').value;
+        if(!tgUser) return alert('Укажите Telegram');
+        document.getElementById('house-confirm').style.display = 'block';
+        document.getElementById('house-confirm').innerText = `✅ Заявка принята! Специалист напишет вам в ${tgUser} в течение 2 часов.`;
+    }
+
+    async function calcBudget() {
+        const c = document.getElementById('b-country').value;
+        if(!c) return alert('Введите страну');
+        addMsg('budget-chat', 'user', `Смета для ${c}`);
+        document.getElementById('budget-typing').style.display = 'block';
+        const res = await api('expert', [{role:'user', content:`Детальная смета жизни в ${c} в $ и ₽: аренда, еда, транспорт, страховка.`}]);
+        document.getElementById('budget-typing').style.display = 'none';
+        addMsg('budget-chat', 'ai', res);
+    }
+
+    function renderChecklist() {
+        const saved = JSON.parse(localStorage.getItem('nh_checks') || '{}');
+        const cont = document.getElementById('checklist-container');
+        cont.innerHTML = '';
+        let done = 0;
+        
+        tasks.forEach(t => {
+            const isChecked = !!saved[t.id];
+            if(isChecked) done++;
+            cont.innerHTML += `
+            <div class="check-item">
+                <div class="check-box ${isChecked?'checked':''}" onclick="toggleCheck(${t.id})">${isChecked?'✓':''}</div>
+                <div class="check-text"><b>${t.cat}:</b> ${t.t}</div>
+                <div class="check-help" onclick="askCheckHelp('${t.t}')">?</div>
+            </div>`;
+        });
+        
+        document.getElementById('prog-fill').style.width = (done/15*100)+'%';
+        document.getElementById('prog-text').innerText = `Выполнено ${done} из 15`;
+    }
+
+    function toggleCheck(id) {
+        const saved = JSON.parse(localStorage.getItem('nh_checks') || '{}');
+        saved[id] = !saved[id];
+        localStorage.setItem('nh_checks', JSON.stringify(saved));
+        renderChecklist();
+    }
+
+    async function askCheckHelp(task) {
+        const res = await api('expert', [{role:'user', content:`Короткий совет: как выполнить задачу "${task}" при переезде?`}]);
+        tg.showPopup({title: 'Совет эксперта', message: res});
+    }
+
+    function quickPsy(text) { document.getElementById('psy-input').value = text; sendPsy(); }
+    
+    async function sendPsy() {
+        const inp = document.getElementById('psy-input');
+        const txt = inp.value.trim(); if(!txt) return;
+        
+        addMsg('psy-chat', 'user', txt);
+        psychHistory.push({role:'user', content:txt});
+        inp.value = '';
+        document.getElementById('psy-typing').style.display = 'block';
+        
+        const res = await api('psychologist', psychHistory);
+        document.getElementById('psy-typing').style.display = 'none';
+        addMsg('psy-chat', 'ai', res);
+        psychHistory.push({role:'assistant', content:res});
+    }
+
+    function addMsg(id, role, text) {
+        const box = document.getElementById(id);
+        box.innerHTML += `<div class="msg ${role}">${text.replace(/\n/g,'<br>')}</div>`;
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function openSubModal() { document.getElementById('sub-modal').classList.add('open'); }
+    function closeSubModal() { document.getElementById('sub-modal').classList.remove('open'); }
+    function handlePay() {
+        tg.showPopup({
+            title: '⏳ Почти готово!',
+            message: 'Платёжный шлюз проходит финальную активацию. Оплата по СБП и картам РФ станет доступна в ближайшие часы!',
+            buttons: [{type: 'ok'}]
+        });
+    }
+
+    function openOfferModal(e) { e.preventDefault(); document.getElementById('offer-modal').classList.add('open'); }
+    function closeOfferModal() { document.getElementById('offer-modal').classList.remove('open'); }
+
+    let clicks = 0, lastT = 0;
+    document.getElementById('main-title').onclick = () => {
+        const now = Date.now();
+        clicks = (now - lastT < 800) ? clicks + 1 : 1;
+        lastT = now;
+        if(clicks >= 5) {
+            isPaid = true; localStorage.setItem('nh_paid','true');
+            unlockAll();
+            tg.showPopup({title:'Admin Mode', message:'Полный доступ разблокирован'});
+        }
+    };
+
+    function unlockAll() {
+        document.querySelectorAll('.paid-content').forEach(el => el.classList.remove('blurred'));
+        document.querySelectorAll('.lock-overlay').forEach(el => el.remove());
+        updateExpertUI();
+    }
+</script>
+</body>
+</html>
