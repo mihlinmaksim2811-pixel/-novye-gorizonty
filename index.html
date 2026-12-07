@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Новые горизонты</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --ios-bg: #F2F2F7;
+      --ios-card: #FFFFFF;
+      --ios-text: #000000;
+      --ios-text-secondary: #8E8E93;
+      --ios-blue: #007AFF;
+      --ios-blue-light: #E5F1FF;
+      --ios-border: #C6C6C8;
+      --safe-top: env(safe-area-inset-top, 20px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--ios-bg);
+      color: var(--ios-text);
+      padding-top: calc(var(--safe-top) + 60px);
+      padding-bottom: calc(var(--safe-bottom) + 80px);
+      overflow-x: hidden;
+    }
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--safe-top) + 60px);
+      background: rgba(242, 242, 247, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      z-index: 100;
+      border-bottom: 0.5px solid rgba(0,0,0,0.1);
+    }
+
+    .tab-content { display: none; padding: 16px; animation: fadeIn 0.3s ease; }
+    .tab-content.active { display: block; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--ios-card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .btn {
+      background: var(--ios-blue);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 17px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:active { opacity: 0.7; }
+    .btn:disabled { background: var(--ios-border); cursor: not-allowed; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 8px; color: var(--ios-text-secondary); }
+    .form-select, .form-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--ios-border);
+      font-size: 17px;
+      background: var(--ios-bg);
+      outline: none;
+    }
+
+    .loader {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .loader.active { display: flex; }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid var(--ios-blue-light);
+      border-top-color: var(--ios-blue);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .country-card { margin-bottom: 20px; }
+    .country-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .country-name { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .match-badge { background: var(--ios-blue-light); color: var(--ios-blue); padding: 4px 10px; border-radius: 20px; font-size: 14px; font-weight: 700; }
+    .short-desc { font-size: 15px; line-height: 1.4; color: #333; margin-bottom: 12px; }
+
+    .paid-block {
+      position: relative;
+      background: #FAFAFA;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px dashed var(--ios-border);
+      overflow: hidden;
+    }
+    .paid-block.blurred .full-plan-content {
+      filter: blur(8px);
+      user-select: none;
+      pointer-events: none;
+    }
+    .unlock-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(2px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: var(--ios-blue);
+      z-index: 10;
+      text-align: center;
+      padding: 20px;
+    }
+    .unlock-overlay span { font-size: 24px; margin-bottom: 8px; }
+
+    .chat-container { display: flex; flex-direction: column; height: calc(100vh - 180px); }
+    .chat-messages { flex: 1; overflow-y: auto; padding-bottom: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .message { max-width: 85%; padding: 12px 16px; border-radius: 18px; font-size: 16px; line-height: 1.4; word-wrap: break-word; }
+    .message.user { align-self: flex-end; background: var(--ios-blue); color: white; border-bottom-right-radius: 4px; }
+    .message.ai { align-self: flex-start; background: #E9E9EB; color: black; border-bottom-left-radius: 4px; }
+    .chat-input-area { display: flex; gap: 8px; padding-top: 12px; border-top: 0.5px solid var(--ios-border); }
+    .chat-input { flex: 1; padding: 10px 14px; border-radius: 20px; border: 1px solid var(--ios-border); font-size: 16px; outline: none; }
+    .chat-send { background: var(--ios-blue); color: white; border: none; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(60px + var(--safe-bottom));
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 0.5px solid rgba(0,0,0,0.1);
+      display: flex;
+      padding-bottom: var(--safe-bottom);
+      z-index: 100;
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ios-text-secondary);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .nav-item.active { color: var(--ios-blue); }
+    .nav-icon { font-size: 24px; margin-bottom: 4px; }
+
+    .secret-header { cursor: pointer; user-select: none; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div id="main-title" class="secret-header">Новые горизонты</div>
+  </div>
+
+  <!-- Вкладка: План -->
+  <div id="tab-plan" class="tab-content active">
+    <div id="quiz-view">
+      <div class="card">
+        <h2 style="margin-top: 0; font-size: 22px;">Подберем страну для переезда</h2>
+        <p style="color: var(--ios-text-secondary); font-size: 15px; margin-bottom: 20px;">Ответьте на 3 вопроса, и нейросеть составит персональный план.</p>
+        
+        <div class="form-group">
+          <label class="form-label">Ваш примерный бюджет на первые 3 месяца</label>
+          <select class="form-select" id="q-budget">
+            <option value="Низкий (до $3000)">Низкий (до $3000)</option>
+            <option value="Средний ($3000 - $8000)" selected>Средний ($3000 - $8000)</option>
+            <option value="Высокий (более $8000)">Высокий (более $8000)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Предпочтительный климат</label>
+          <select class="form-select" id="q-climate">
+            <option value="Теплый и солнечный">Теплый и солнечный</option>
+            <option value="Умеренный (как в Европе)" selected>Умеренный (как в Европе)</option>
+            <option value="Холодный (скандинавский)">Холодный (скандинавский)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Главная цель переезда</label>
+          <select class="form-select" id="q-goal">
+            <option value="Работа и карьера">Работа и карьера</option>
+            <option value="Учеба и образование">Учеба и образование</option>
+            <option value="Спокойная жизнь и безопасность" selected>Спокойная жизнь и безопасность</option>
+          </select>
+        </div>
+        <button class="btn" onclick="submitQuiz()">Получить рекомендации</button>
+      </div>
+    </div>
+
+    <div id="loader-view" class="loader">
+      <div class="spinner"></div>
+      <div style="font-weight: 600; color: var(--ios-text-secondary);">Анализируем ваши ответы и формируем план...</div>
+    </div>
+
+    <div id="results-view" style="display: none;">
+      <h2 id="matches-header" style="font-size: 22px; margin-bottom: 16px;">Ваши совпадения</h2>
+      <div id="countries-container"></div>
+      <button class="btn" style="background: var(--ios-text-secondary); margin-top: 20px;" onclick="resetQuiz()">Пройти квиз заново</button>
+    </div>
+  </div>
+
+  <!-- Вкладка: Поддержка -->
+  <div id="tab-support" class="tab-content">
+    <div class="card chat-container">
+      <div id="chat-messages" class="chat-messages">
+        <div class="message ai">Здравствуйте! Я ваш психолог по адаптации. Переезд — это большое испытание, и чувствовать тревогу абсолютно нормально. Расскажите, что вас беспокоит прямо сейчас? Мы вместе найдем маленькие шаги, чтобы стало легче.</div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" class="chat-input" placeholder="Напишите сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button class="chat-send" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Нижняя навигация -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('plan')">
+      <div class="nav-icon">✈️</div>
+      <div>План</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('support')">
+      <div class="nav-icon">💬</div>
+      <div>Поддержка</div>
+    </div>
+  </div>
+
+  <script>
+    // Инициализация Telegram WebApp
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    tg.ready();
+
+    // Состояние
+    let chatHistory = [
+      { role: 'system', content: 'Ты бережный, эмпатичный психолог...' }, // дублируется на бэке, но для контекста можно хранить
+      { role: 'assistant', content: 'Здравствуйте! Я ваш психолог по адаптации. Переезд — это большое испытание, и чувствовать тревогу абсолютно нормально. Расскажите, что вас беспокоит прямо сейчас? Мы вместе найдем маленькие шаги, чтобы стало легче.' }
+    ];
+
+    // Переключение вкладок
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      const navItems = document.querySelectorAll('.nav-item');
+      if (tabName === 'plan') navItems[0].classList.add('active');
+      else navItems[1].classList.add('active');
+    }
+
+    // Логика квиза
+    async function submitQuiz() {
+      const payload = {
+        budget: document.getElementById('q-budget').value,
+        climate: document.getElementById('q-climate').value,
+        goal: document.getElementById('q-goal').value
+      };
+
+      document.getElementById('quiz-view').style.display = 'none';
+      document.getElementById('loader-view').classList.add('active');
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'relocation', payload })
+        });
+        const data = await response.json();
+
+        if (data.error) throw new Error(data.error);
+
+        // Очистка ответа от markdown-оберток (```json ... ```)
+        let cleanJson = data.result.replace(/```json/g, '').replace(/```/g, '').trim();
+        const result = JSON.parse(cleanJson);
+
+        renderCountries(result.countries);
+        document.getElementById('loader-view').classList.remove('active');
+        document.getElementById('results-view').style.display = 'block';
+      } catch (error) {
+        alert('Ошибка: ' + error.message);
+        document.getElementById('loader-view').classList.remove('active');
+        document.getElementById('quiz-view').style.display = 'block';
+      }
+    }
+
+    function renderCountries(countries) {
+      const container = document.getElementById('countries-container');
+      container.innerHTML = '';
+
+      countries.forEach((country, index) => {
+        const card = document.createElement('div');
+        card.className = 'card country-card';
+        card.innerHTML = `
+          <div class="country-header">
+            <div class="country-name"><span>${country.flag}</span> ${country.name}</div>
+            <div class="match-badge">${country.match}</div>
+          </div>
+          <div class="short-desc">${country.shortDesc}</div>
+          
+          <div class="paid-block blurred" id="paid-block-${index}">
+            <div class="full-plan-content">
+              <strong style="font-size: 16px; display: block; margin-bottom: 8px;">📋 Полный план переезда:</strong>
+              <div style="font-size: 14px; line-height: 1.5; white-space: pre-wrap;">${country.fullPlan}</div>
+            </div>
+            <div class="unlock-overlay">
+              <span>🔒</span>
+              <div>Разблокируйте полный план,<br>включая список документов и смету</div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function resetQuiz() {
+      document.getElementById('results-view').style.display = 'none';
+      document.getElementById('quiz-view').style.display = 'block';
+    }
+
+    // Секретный клик (5 раз по заголовку)
+    let headerClicks = 0;
+    let lastClickTime = 0;
+    document.getElementById('main-title').addEventListener('click', () => {
+      const now = Date.now();
+      if (now - lastClickTime < 800) {
+        headerClicks++;
+      } else {
+        headerClicks = 1;
+      }
+      lastClickTime = now;
+
+      if (headerClicks >= 5) {
+        document.querySelectorAll('.paid-block').forEach(el => {
+          el.classList.remove('blurred');
+          const overlay = el.querySelector('.unlock-overlay');
+          if (overlay) overlay.remove();
+        });
+        tg.showPopup({ title: '🎉 Доступ открыт!', message: 'Полный отчет разблокирован для тестирования.' });
+        headerClicks = 0;
+      }
+    });
+
+    // Логика чата с психологом
+    async function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      addMessageToUI('user', text);
+      chatHistory.push({ role: 'user', content: text });
+
+      // Показываем индикатор набора
+      const typingId = 'typing-' + Date.now();
+      const chatContainer = document.getElementById('chat-messages');
+      const typingDiv = document.createElement('div');
+      typingDiv.id = typingId;
+      typingDiv.className = 'message ai';
+      typingDiv.innerText = 'Печатает...';
+      chatContainer.appendChild(typingDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'psychologist', payload: { messages: chatHistory } })
+        });
+        const data = await response.json();
+
+        document.getElementById(typingId).remove();
+
+        if (data.error) throw new Error(data.error);
+
+        const aiResponse = data.result;
+        addMessageToUI('ai', aiResponse);
+        chatHistory.push({ role: 'assistant', content: aiResponse });
+      } catch (error) {
+        document.getElementById(typingId).remove();
+        addMessageToUI('ai', 'Извините, произошла ошибка соединения. Попробуйте еще раз.');
+      }
+    }
+
+    function addMessageToUI(role, text) {
+      const chatContainer = document.getElementById('chat-messages');
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `message ${role}`;
+      msgDiv.innerText = text;
+      chatContainer.appendChild(msgDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+  </script>
+</body>
+</html>
