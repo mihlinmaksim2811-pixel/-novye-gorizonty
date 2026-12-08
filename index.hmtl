@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Новые горизонты</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#F4F6FB;--bg2:#E8ECF5;--card:#FFF;--text:#0F172A;--text2:#475569;--hint:#94A3B8;--accent:#0066FF;--ag:linear-gradient(135deg,#0066FF,#00D4AA);--og:linear-gradient(135deg,#FF6B35,#F7931E);--pg:linear-gradient(135deg,#7C3AED,#EC4899);--gg:linear-gradient(135deg,#10B981,#06D6A0);--bg2g:linear-gradient(135deg,#0EA5E9,#0066FF);--red:#EF4444;--brd:rgba(15,23,42,.06);--sh:0 1px 2px rgba(15,23,42,.04),0 4px 16px rgba(15,23,42,.06);--shl:0 4px 8px rgba(15,23,42,.04),0 12px 32px rgba(15,23,42,.08);--sb:env(safe-area-inset-bottom,20px)}
+@media(prefers-color-scheme:dark){:root{--bg:#0B0F1A;--bg2:#111827;--card:#1A2035;--text:#F1F5F9;--text2:#CBD5E1;--hint:#64748B;--brd:rgba(255,255,255,.08);--sh:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.2);--shl:0 4px 8px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.4)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;outline:none}
+body{margin:0;padding:0;padding-top:60px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--text);padding-bottom:calc(70px + var(--sb) + 100px);min-height:100vh;-webkit-font-smoothing:antialiased}
+.hdr{position:fixed;top:0;left:0;right:0;height:54px;background:rgba(244,246,251,.85);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;letter-spacing:-.3px;z-index:100;border-bottom:.5px solid var(--brd);cursor:pointer;user-select:none}
+@media(prefers-color-scheme:dark){.hdr{background:rgba(11,15,26,.85)}}
+.tab{display:none;padding:20px 16px;animation:fu .35s ease}.tab.active{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:var(--sh);border:.5px solid var(--brd)}
+.ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ci{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ct{margin:0;font-size:18px;font-weight:700;letter-spacing:-.3px}
+.cs{margin:4px 0 0;font-size:13px;color:var(--hint);line-height:1.4}
+h2{margin:0 0 12px;font-size:20px;font-weight:700;letter-spacing:-.4px}
+p{margin:0;font-size:15px;line-height:1.5;color:var(--text2)}
+label{display:block;font-size:13px;color:var(--text2);margin-bottom:6px;margin-top:14px;font-weight:500}
+input,select,textarea{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--brd);background:var(--bg);color:var(--text);font-size:16px;font-family:inherit;transition:border-color .2s,background .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:var(--card)}
+textarea{min-height:90px;resize:vertical}
+input:disabled,textarea:disabled,button:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+button{width:100%;padding:15px;border-radius:14px;border:none;background:var(--ag);color:#fff;font-size:16px;font-weight:600;margin-top:14px;cursor:pointer;transition:transform .15s,opacity .2s;letter-spacing:-.2px}
+button:active:not(:disabled){transform:scale(.98);opacity:.9}
+button.sec{background:var(--bg);color:var(--text);border:1px solid var(--brd)}
+.qs{text-align:center;padding:8px 0}
+.qp{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:rgba(0,102,255,.08);padding:6px 12px;border-radius:20px;margin-bottom:16px}
+.qq{font-size:20px;font-weight:700;margin-bottom:12px;line-height:1.3;letter-spacing:-.4px}
+.qh{font-size:13px;color:var(--hint);margin-bottom:14px;font-style:italic}
+.qa{min-height:110px}
+.ci2{background:var(--card);border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:var(--sh);border:.5px solid var(--brd)}
+.ch2{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cn{font-weight:700;font-size:18px;letter-spacing:-.3px}
+.cm{background:rgba(0,102,255,.08);color:var(--accent);padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700}
+.pb{position:relative;margin-top:14px;border-top:1px dashed var(--brd);padding-top:14px;overflow:hidden}
+.pc.blurred{filter:blur(10px);user-select:none;pointer-events:none}
+.lo{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(244,246,251,.7);backdrop-filter:blur(4px);z-index:10;text-align:center;cursor:pointer;border-radius:0 0 18px 18px}
+@media(prefers-color-scheme:dark){.lo{background:rgba(26,32,53,.7)}}
+.li{font-size:32px;margin-bottom:6px}
+.lt{font-size:13px;font-weight:600;color:var(--text)}
+.cb{height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px;padding:4px}
+.msg{max-width:88%;padding:11px 15px;border-radius:18px;font-size:15px;line-height:1.5;word-wrap:break-word}
+.msg.u{align-self:flex-end;background:var(--ag);color:#fff;border-bottom-right-radius:6px}
+.msg.a{align-self:flex-start;background:var(--bg);color:var(--text);border-bottom-left-radius:6px}
+.linkbtn{display:block;margin-top:8px;padding:12px 14px;border-radius:12px;background:var(--ag);color:#fff;font-size:14px;font-weight:600;text-decoration:none;text-align:center}
+.linkbtn.hotel{background:var(--bg2g)}.linkbtn.esim{background:var(--gg)}.linkbtn.tour{background:linear-gradient(135deg,#EC4899,#F472B6)}.linkbtn.taxi{background:var(--og)}
+.cir{display:flex;gap:8px}
+.typ{font-size:12px;color:var(--hint);margin-bottom:8px;display:none;font-style:italic}
+.ld{text-align:center;padding:40px 20px;font-size:15px;color:var(--hint)}
+.cki{display:flex;align-items:center;padding:13px 0;border-bottom:1px solid var(--brd)}
+.cki:last-child{border:none}
+.ckb{width:26px;height:26px;border:2px solid var(--hint);border-radius:8px;margin-right:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s}
+.ckb.chd{background:var(--ag);border-color:transparent;color:#fff}
+.ckt{flex:1;font-size:15px;line-height:1.4}
+.ckh{color:var(--accent);font-size:13px;margin-left:8px;cursor:pointer;padding:4px}
+.ckd{font-size:11px;color:#FF9500;margin-left:8px;font-weight:600}
+.prb{height:8px;background:var(--bg);border-radius:4px;margin:16px 0;overflow:hidden}
+.prf{height:100%;background:var(--ag);width:0;transition:width .4s ease;border-radius:4px}
+.qbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;scrollbar-width:none}
+.qbs::-webkit-scrollbar{display:none}
+.qb{white-space:nowrap;padding:10px 14px;background:var(--bg);border-radius:20px;font-size:13px;font-weight:500;color:var(--text);border:1px solid var(--brd);cursor:pointer;transition:all .2s}
+.qb:active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.lf{margin-top:40px;padding:24px 16px;text-align:center;font-size:11px;color:var(--hint);line-height:1.6;border-top:.5px solid var(--brd)}
+.ll{color:var(--accent);text-decoration:none;display:inline-block;margin-top:8px;font-weight:500}
+.md{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(10px)}
+.md.open{display:flex}
+.mc{background:var(--card);width:100%;max-height:85vh;border-radius:24px;padding:24px;overflow-y:auto;position:relative;box-shadow:var(--shl)}
+.mcb{position:sticky;bottom:0;margin-top:16px;background:var(--bg);color:var(--text);border:1px solid var(--brd)}
+.sh{text-align:center;padding:24px 20px 20px;background:var(--ag);margin:-24px -24px 20px;border-radius:24px 24px 0 0;color:#fff}
+.sb{display:inline-block;background:rgba(255,255,255,.2);padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px}
+.st{font-size:24px;font-weight:800;margin:0 0 6px;line-height:1.2;letter-spacing:-.5px}
+.ss{font-size:14px;opacity:.9;margin:0}
+.spr{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:18px 0 22px}
+.sp{font-size:40px;font-weight:800;color:var(--text);letter-spacing:-1px}
+.spp{font-size:14px;color:var(--hint)}
+.sf{list-style:none;padding:0;margin:0 0 20px}
+.sfi{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--brd);align-items:flex-start}
+.sfi:last-child{border-bottom:none}
+.sfi2{font-size:22px;flex-shrink:0;width:32px;text-align:center}
+.sft{flex:1}
+.sftt{font-size:15px;font-weight:700;color:var(--text);margin-bottom:3px;line-height:1.3}
+.sfd{font-size:13px;color:var(--hint);line-height:1.4}
+.sct{background:var(--og);color:#fff;font-size:17px;font-weight:700;padding:16px;border-radius:14px;box-shadow:0 4px 14px rgba(255,107,53,.3);margin-top:8px}
+.sgg{text-align:center;font-size:12px;color:var(--hint);margin-top:12px}
+.nav{position:fixed;bottom:0;left:0;right:0;height:calc(62px + var(--sb));background:rgba(255,255,255,.9);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--brd);display:flex;padding-bottom:var(--sb);z-index:90}
+@media(prefers-color-scheme:dark){.nav{background:rgba(26,32,53,.9)}}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:var(--hint);cursor:pointer;gap:3px;font-weight:500;transition:color .2s}
+.ni.active{color:var(--accent);font-weight:600}
+.nic{font-size:22px}
+.suc{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:14px;padding:16px;margin-top:14px;text-align:center;color:#10B981;font-weight:600;display:none;animation:fu .3s ease}
+.vr{background:var(--ag);color:#fff;border-radius:18px;padding:22px;margin-top:16px;text-align:center;box-shadow:0 8px 24px rgba(0,102,255,.2)}
+.vd{font-size:48px;font-weight:800;margin:8px 0;letter-spacing:-1px}
+.vn{font-size:13px;opacity:.95;margin-top:8px;line-height:1.5}
+.atr{display:flex;gap:8px;margin-top:12px}
+.atr input{flex:1;margin:0}
+.atr button{width:auto;margin:0;padding:12px 18px}
+.td{color:var(--red);font-size:18px;margin-left:8px;cursor:pointer}
+.crb{display:none;margin-top:16px;padding:18px;background:rgba(16,185,129,.08);border-radius:14px;text-align:center;border:1px solid rgba(16,185,129,.15)}
+.cv{font-size:34px;font-weight:800;color:var(--text);margin:4px 0;letter-spacing:-.5px}
+.cr{font-size:12px;color:var(--hint)}
+.cl{text-align:center;padding:20px;color:var(--hint);font-size:14px;display:none}
+.nr{text-align:center;padding:32px 20px;background:var(--bg);border-radius:16px;margin:16px 0}
+.nri{font-size:52px;margin-bottom:12px}
+.nrt{font-size:16px;color:var(--text);margin-bottom:6px;font-weight:600}
+.nrs{font-size:14px;color:var(--hint)}
+.ns{margin-top:20px;background:var(--card);border-radius:20px;padding:20px;box-shadow:var(--sh);border:.5px solid var(--brd)}
+.nst{font-size:17px;font-weight:700;margin-bottom:4px;letter-spacing:-.3px}
+.nss{font-size:13px;color:var(--hint);margin-bottom:14px}
+.sbtn{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:8px;background:var(--bg);border-radius:14px;cursor:pointer;transition:transform .15s;text-decoration:none;color:var(--text);border:.5px solid var(--brd)}
+.sbtn:active{transform:scale(.98)}
+.sic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sic.fl{background:var(--og)}.sic.tr{background:var(--pg)}.sic.tx{background:var(--bg2g)}.sic.ht{background:var(--ag)}.sic.es{background:var(--gg)}.sic.tu{background:linear-gradient(135deg,#EC4899,#F472B6)}
+.sinf{flex:1;min-width:0}
+.snm{font-size:15px;font-weight:600;margin-bottom:2px}
+.sds{font-size:12px;color:var(--hint);line-height:1.3}
+.sar{color:var(--hint);font-size:18px;flex-shrink:0}
+.sbtn2{background:var(--bg2g);margin-top:14px}
+.vb{background:var(--gg)}.cb2{background:var(--gg)}
+.swb{background:var(--bg);color:var(--text);border:1px solid var(--brd);margin-top:8px;padding:12px;font-size:20px}
+.aab{margin-top:14px;padding:14px;background:rgba(0,102,255,.04);border-radius:12px;border:1px solid rgba(0,102,255,.1)}
+.aat{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:8px}
+.pbtn{display:block;margin-top:12px;padding:12px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--brd);color:var(--accent);font-size:14px;font-weight:600;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s}
+.pbtn:active{background:var(--bg2)}
+</style>
+</head>
+<body>
+<div class="hdr" id="mt">Новые горизонты</div>
+
+<div id="tab-pick" class="tab active">
+<div id="qs"><div class="card"><div class="qs">
+<div class="qp" id="qp">Вопрос 1 из 10</div>
+<div class="qq" id="qq">Загрузка...</div>
+<div class="qh" id="qh"></div>
+<textarea class="qa" id="qa" placeholder="Напишите своими словами..."></textarea>
+<button id="qb" onclick="nqs()">Далее</button>
+</div></div></div>
+<div id="rs" style="display:none">
+<div id="cl"></div>
+<button class="sbtn2" onclick="shr()">📤 Поделиться подборкой</button>
+<div class="ns">
+<div class="nst">Следующие шаги</div>
+<div class="nss">Что сделать после выбора страны</div>
+<div class="sbtn" onclick="oe('https://aviasales.tpx.lv/azeKTy6p?erid=2VtzqumUZDy')"><div class="sic fl">✈️</div><div class="sinf"><div class="snm">Найти билеты</div><div class="sds">Сравнить цены на Aviasales</div></div><div class="sar">›</div></div>
+<div class="sbtn" onclick="oe('https://tutu.tpx.lv/WAKinqsF?erid=2Vtzqv5GQc7')"><div class="sic tr">🚆</div><div class="sinf"><div class="snm">Ж/д билеты</div><div class="sds">Поезда по России и СНГ</div></div><div class="sar">›</div></div>
+<div class="sbtn" onclick="oe('https://kiwitaxi.tpx.lv/RDBY5cTS?erid=2VtzqxdWqJf')"><div class="sic tx">🚕</div><div class="sinf"><div class="snm">Трансфер из аэропорта</div><div class="sds">Встреча с табличкой, фикс цена</div></div><div class="sar">›</div></div>
+<div class="sbtn" onclick="oe('https://ostrovok.tpx.lv/qfWdWRHF?erid=2VtzqvJcJ9D')"><div class="sic ht">🏨</div><div class="sinf"><div class="snm">Забронировать жильё</div><div class="sds">Отели и апартаменты на Ostrovok</div></div><div class="sar">›</div></div>
+<div class="sbtn" onclick="oe('https://yesim.tpx.lv/2ZMTO2XT?erid=2Vtzqxc2r2K')"><div class="sic es">📱</div><div class="sinf"><div class="snm">Подключить интернет</div><div class="sds">eSIM для связи за границей</div></div><div class="sar">›</div></div>
+<div class="sbtn" onclick="oe('https://sputnik8.tpx.lv/m89Gz2g1?erid=2VtzquwrUCP')"><div class="sic tu">🎯</div><div class="sinf"><div class="snm">Экскурсии на месте</div><div class="sds">Авторские туры с местными гидами</div></div><div class="sar">›</div></div>
+</div>
+<div class="card" style="margin-top:20px">
+<div class="ch"><div class="ci" style="background:var(--ag);color:#fff">💬</div><div><div class="ct">Вопрос эксперту</div><div class="cs" id="es">У вас есть 1 бесплатный вопрос</div></div></div>
+<div class="cb" id="ec"></div>
+<div class="typ" id="et">Эксперт печатает...</div>
+<div class="cir"><input type="text" id="ei" placeholder="Спросите про визы или жилье..." onkeypress="if(event.key==='Enter'&&!ip)se()"><button style="width:auto;margin:0" id="eb" onclick="se()">→</button></div>
+<button id="pb" style="display:none;background:var(--og)" onclick="osm()">Открыть полный доступ за 490 ₽</button>
+</div>
+</div>
+</div>
+
+<div id="tab-house" class="tab">
+<div class="card">
+<div class="ch"><div class="ci" style="background:var(--bg2g);color:#fff">🏠</div><div><div class="ct">ИИ-гид по аренде</div><div class="cs">Узнайте где и как искать жильё</div></div></div>
+<label>Страна и город</label><input type="text" id="hc" placeholder="Например: Батуми, Грузия">
+<button class="sec" id="hgb" onclick="ahg()">Спросить ИИ</button>
+<div class="cb" id="hcb" style="margin-top:16px;height:220px"></div>
+<div class="typ" id="ht">ИИ пишет...</div>
+<div id="aao" style="display:none" class="aab"><div class="aat">💡 Сравнить цены на жильё</div><div class="pbtn" onclick="oe('https://ostrovok.tpx.lv/qfWdWRHF?erid=2VtzqvJcJ9D')">Посмотреть варианты на Ostrovok</div></div>
+</div>
+<div class="card">
+<div class="ch"><div class="ci" style="background:var(--pg);color:#fff">📋</div><div><div class="ct">Заявка консьержу</div><div class="cs">Специалист подберёт 5-7 вариантов</div></div></div>
+<label>Город</label><input type="text" id="hcy" placeholder="Например: Лиссабон">
+<label>Бюджет в месяц</label><input type="text" id="hbu" placeholder="Например: 800-1200$">
+<label>Дата заезда</label><input type="text" id="hda" placeholder="Например: 15.01.2025">
+<label>Состав и пожелания</label><textarea id="hco" placeholder="Например: пара + кошка, нужна стиралка"></textarea>
+<label>Ваш Telegram</label><input type="text" id="hte" placeholder="@username">
+<button id="hsb" onclick="shr2()">Отправить заявку</button>
+<div id="hsu" class="suc">✅ Заявка принята! Мы свяжемся с вами в течение 2 часов.</div>
+</div>
+</div>
+
+<div id="tab-plan" class="tab">
+<div class="card">
+<div class="ch"><div class="ci" style="background:var(--gg);color:#fff">💱</div><div><div class="ct">Конвертер валют</div><div class="cs">Любая валюта в любую</div></div></div>
+<label>Сумма</label><input type="number" id="ca" placeholder="Например: 600" inputmode="decimal">
+<label>Из валюты</label><select id="cf" disabled><option>Загрузка...</option></select>
+<button class="swb" onclick="swp()" id="swb2" disabled>⇅ Поменять местами</button>
+<label>В валюту</label><select id="ct" disabled><option>Загрузка...</option></select>
+<button class="cb2" onclick="cc()" id="cb3" disabled>Перевести</button>
+<div id="cld" class="cl">⏳ Загружаю курсы...</div>
+<div id="crb" class="crb"><div style="font-size:13px;color:var(--hint);margin-bottom:4px">Результат:</div><div id="cv" class="cv"></div><div id="cr" class="cr"></div></div>
+</div>
+<div class="card">
+<div class="ch"><div class="ci" style="background:var(--pg);color:#fff">🛂</div><div><div class="ct">Дни без визы</div><div class="cs">Сколько можно быть в стране без визы</div></div></div>
+<label>Ваш паспорт</label><select id="vp"><option value="RU">🇷🇺 Россия</option><option value="BY">🇧🇾 Беларусь</option><option value="KZ">🇰🇿 Казахстан</option><option value="UA">🇺🇦 Украина</option><option value="KG">🇰🇬 Кыргызстан</option></select>
+<label>Куда едете</label><select id="vc"><option value="TR">🇹🇷 Турция</option><option value="GE">🇬🇪 Грузия</option><option value="TH">🇹🇭 Таиланд</option><option value="AE">🇦🇪 ОАЭ</option><option value="ID">🇮🇩 Индонезия</option><option value="VN">🇻🇳 Вьетнам</option><option value="RS">🇷🇸 Сербия</option><option value="ME">🇲🇪 Черногория</option><option value="AR">🇦🇷 Аргентина</option><option value="IL">🇮🇱 Израиль</option><option value="MA">🇲🇦 Марокко</option><option value="CZ">🇨🇿 Чехия</option><option value="ES">🇪🇸 Испания</option><option value="PT">🇵🇹 Португалия</option></select>
+<button class="vb" onclick="cv2()">Рассчитать</button>
+<div id="vr" style="display:none"></div>
+</div>
+<div class="card">
+<div class="ch"><div class="ci" style="background:var(--og);color:#fff">📊</div><div><div class="ct">Смета жизни</div><div class="cs">Рассчитайте бюджет на месяц</div></div></div>
+<label>Страна и город</label><input type="text" id="bc" placeholder="Таиланд, Пхукет">
+<label>Состав семьи</label><input type="text" id="bco" placeholder="Например: я + жена + ребёнок">
+<label>Уровень комфорта</label><input type="text" id="bl" placeholder="Например: средний">
+<button id="bcb" onclick="cb4()">Рассчитать смету</button>
+<div class="cb" id="bcb2" style="margin-top:16px;height:280px"></div>
+<div class="typ" id="bt">Считаем...</div>
+<div id="abt" style="display:none" class="aab"><div class="aat">🎯 Чем заняться на месте</div><div class="pbtn" onclick="oe('https://sputnik8.tpx.lv/m89Gz2g1?erid=2VtzquwrUCP')">Посмотреть экскурсии в этом городе</div></div>
+</div>
+</div>
+
+<div id="tab-check" class="tab">
+<div class="card">
+<div class="ch"><div class="ci" style="background:var(--gg);color:#fff">✅</div><div><div class="ct">Чек-лист переезда</div><div class="cs">15 шагов + свои задачи</div></div></div>
+<div class="prb"><div class="prf" id="pf"></div></div>
+<p id="pt" style="text-align:center;margin-bottom:16px;font-weight:600;color:var(--accent)">Выполнено 0 из 15</p>
+<div id="ckc"></div>
+<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--brd)">
+<h3 style="margin:0 0 10px;font-size:15px;font-weight:600">Добавить свою задачу</h3>
+<div class="atr"><input type="text" id="cti" placeholder="Например: Записаться к стоматологу"><button onclick="act()" style="width:auto;margin:0">+</button></div>
+</div>
+</div>
+</div>
+
+<div id="tab-psy" class="tab">
+<div class="card">
+<div class="ch"><div class="ci" style="background:var(--pg);color:#fff">🧠</div><div><div class="ct">Психологическая поддержка</div><div class="cs">ИИ-психолог, знает контекст переезда</div></div></div>
+<div class="qbs"><div class="qb" onclick="qp2('Мне страшно')">Мне страшно</div><div class="qb" onclick="qp2('Тревога за будущее')">Тревога</div><div class="qb" onclick="qp2('Чувствую одиночество')">Одиночество</div><div class="qb" onclick="qp2('Не могу успокоиться')">Успокоиться</div></div>
+<div class="cb" id="pcb"></div>
+<div class="typ" id="pt2">Психолог печатает...</div>
+<div class="cir"><input type="text" id="pi" placeholder="Расскажите, что чувствуете..." onkeypress="if(event.key==='Enter'&&!ip)sp()"><button style="width:auto;margin:0" id="psb" onclick="sp()">→</button></div>
+</div>
+</div>
+
+<div class="lf">Исполнитель: Самозанятый Михлин Максим Дмитриевич, ИНН 781626043404<br>Почта: mihlinmaksim2811@gmail.com | Тариф: Полный доступ (490 ₽)<br><a href="#" class="ll" onclick="oom(event)">Публичная оферта и условия возврата</a></div>
+
+<div class="nav">
+<div class="ni active" onclick="st('pick',this)"><div class="nic">🧭</div>Подбор</div>
+<div class="ni" onclick="st('house',this)"><div class="nic">🏠</div>Жильё</div>
+<div class="ni" onclick="st('plan',this)"><div class="nic">📊</div>План</div>
+<div class="ni" onclick="st('check',this)"><div class="nic">✅</div>Чек-лист</div>
+<div class="ni" onclick="st('psy',this)"><div class="nic">🧠</div>Психолог</div>
+</div>
+
+<div id="sm" class="md"><div class="mc">
+<div class="sh"><div class="sb">PREMIUM</div><h2 class="st">Новые горизонты Плюс</h2><p class="ss">Полный доступ ко всем странам</p></div>
+<div class="spr"><span class="sp">490 ₽</span><span class="spp">единоразово</span></div>
+<ul class="sf">
+<li class="sfi"><div class="sfi2">🌍</div><div class="sft"><div class="sftt">Все страны мира</div><div class="sfd">Детальные планы по топ-3 + любая другая</div></div></li>
+<li class="sfi"><div class="sfi2">💬</div><div class="sft"><div class="sftt">Безлимитный ИИ-эксперт 24/7</div><div class="sfd">Визы, ВНЖ, налоги, банки, питомцы</div></div></li>
+<li class="sfi"><div class="sfi2">🎓</div><div class="sft"><div class="sftt">Подбор программ</div><div class="sfd">Визы кочевника, курсы, программы</div></div></li>
+<li class="sfi"><div class="sfi2">🏠</div><div class="sft"><div class="sftt">Гид по аренде</div><div class="sfd">Сайты, цены, защита от мошенников</div></div></li>
+<li class="sfi"><div class="sfi2">📊</div><div class="sft"><div class="sftt">Смета и чек-лист</div><div class="sfd">Бюджет на 3 месяца + план</div></div></li>
+<li class="sfi"><div class="sfi2">🧠</div><div class="sft"><div class="sftt">ИИ-психолог</div><div class="sfd">Поддержка без ограничений</div></div></li>
+</ul>
+<button class="sct" onclick="hp()">Оформить за 490 ₽</button>
+<div class="sgg">Безопасная оплата · Мгновенный доступ</div>
+<button class="mcb" onclick="csm()">Закрыть</button>
+</div></div>
+
+<div id="om" class="md"><div class="mc">
+<h2>Публичная оферта</h2>
+<div style="font-size:13px;line-height:1.6;white-space:pre-line;color:var(--text2)">Договор на оказание информационно-консультационных услуг.
+
+1. Предмет: Исполнитель (Михлин М.Д.) предоставляет цифровой контент через Telegram Mini App.
+2. Оплата: 490 рублей через Robokassa. Доступ мгновенный.
+3. Возврат: только при техническом сбое. mihlinmaksim2811@gmail.com</div>
+<button class="mcb" onclick="com()">Закрыть</button>
+</div></div>
+
+<script>
+const tg=window.Telegram.WebApp;tg.expand();tg.ready();
+const AI=5619603758;const uid=tg.initDataUnsafe?.user?.id;
+let ip=false,ipa=false,efu=false,eh=[],ph=[{role:'assistant',content:'Привет. Расскажите, что происходит. Я слушаю.'}],qcs='',lqr=null,cr={},rl=false;
+function oe(u){if(tg.openLink){tg.openLink(u)}else{window.open(u,'_blank')}}
+
+const IATA={'москва':'MOW','санкт-петербург':'LED','спб':'LED','петербург':'LED','батуми':'BUS','тбилиси':'TBS','кутайси':'KUT','ереван':'EVN','алиев':'GDJ','гянджа':'KVD','баку':'GYD','алматы':'ALA','астана':'NQZ','ташкент':'TAS','самарканд':'SKD','бишкек':'FRU','ош':'OSS','ашхабад':'ASB','душанбе':'DYU','стамбул':'IST','анталья':'AYT','измир':'ADB','анкара':'ESB','трабзон':'TZX','израиль':'TLV','тель-авив':'TLV','иерусалим':'JRO','дубай':'DXB','абу-даби':'AUH','шарджа':'SHJ','доха':'DOH','рияд':'RUH','джидда':'JED','медина':'MED','каир':'CAI','хургада':'HRG','шарм-эль-шейх':'SSH','марракеш':'RAK','казабланка':'CMN','агадир':'AGA','тунис':'TUN','сусс':'SFA','бангкок':'BKK','пхукет':'HKT','паттайя':'UTP','чиангмай':'CNX','хошимин':'SGN','ханой':'HAN','дананг':'DAD','бали':'DPS','денпасар':'DPS','джакарта':'CGK','янгон':'RGN','мандалай':'MDL','катманду':'KTM','коломбо':'CMB','индия':'DEL','гоа':'GOI','дели':'DEL','мумбаи':'BOM','карачи':'KHI','лахор':'LHE','лиссабон':'LIS','порту':'OPO','порто':'OPO','мадрид':'MAD','барселона':'BCN','валенсия':'VLC','малага':'AGP','севилья':'SVQ','гран-канария':'LPA','тенерифе':'TFS','пальма':'PMI','ибиза':'IBZ','афины':'ATH','салоники':'SKG','ираклион':'HER','родос':'RHO','кипр':'LCA','ларнака':'LCA','пафос':'PFO','мальта':'MLA','валлетта':'MLA','прага':'PRG','брно':'BRQ','карловы-вары':'KLV','будапешт':'BUD','дебрецен':'DEB','варшава':'WAW','краков':'KRK','гданьск':'GDN','вроцлав':'WRO','познань':'POZ','белград':'BEG','ниш':'INI','подгорица':'TIV','тиват':'TIV','будва':'TIV','загреб':'ZAG','сплит':'SPU','дубровник':'DBV','ријека':'RJK','любляна':'LJU','белград':'BEG','сараево':'SJJ','скопье':'SKP','тирана':'TIA','бухарест':'OTP','клуж':'CLJ','тимишоара':'TSR','софия':'SOF','варна':'VAR','бургас':'BOJ','кишинёв':'RMO','кишинев':'RMO','минск':'MSQ','гродно':'GNA','брест':'BQT','гомель':'GME','витебск':'VTB','киев':'KBP','львов':'LWO','одесса':'ODS','харьков':'HRK','днепр':'DNK','запорожье':'OZH','винница':'VIN','буэнос-айрес':'EZE','кордова':'COR','мендоса':'MDZ','барилоше':'BRC','сальта':'SLA','ушуая':'USH','асунсьон':'ASU','монтевидео':'MVD','пунта-дель-эсте':'PDP','медельин':'MDE','богота':'BOG','картахена':'CTG','кали':'CLO','барранкилья':'BAQ','лима':'LIM','куско':'CUZ','ареквипа':'AQP','сантьяго':'SCL','валпараисо':'VAP','антофагаста':'ANF','сан-паулу':'GRU','рио':'GIG','рио-де-жанейро':'GIG','бразилиа':'BSB','белу-оризонти':'CNF','форталеза':'FOR','ресифи':'REC','сальвадор':'SSA','куритиба':'CWB','порту-алегри':'POA','манаус':'MAO','мехико':'MEX','канкун':'CUN','гвадалахара':'GDL','монтеррей':'MTY','тулум':'TQO','оахака':'OAX','пуэбла':'PUE','сан-хосе':'SJO','панама':'PTY','санто-доминго':'SDQ','пуэрто-плата':'POP','гавана':'HAV','варадеро':'VRA','монтего-бей':'MBJ','багамы':'NAS','нассау':'NAS','барбадос':'BGI','тринидад':'POS','сан-хуан':'SJU','торонто':'YYZ','монреаль':'YUL','ванкувер':'YVR','оттава':'YOW','калгари':'YYC','эдмонтон':'YEG','нью-йорк':'NYC','лос-анджелес':'LAX','майами':'MIA','сан-франциско':'SFO','чикаго':'ORD','орландо':'MCO','лас-вегас':'LAS','сиэтл':'SEA','даллас':'DFW','хьюстон':'IAH','атланта':'ATL','бостон':'BOS','денвер':'DEN','остин':'AUS','лондон':'LHR','манчестер':'MAN','эдинбург':'EDI','дублин':'DUB','шаннон':'SNN','корк':'ORK','париж':'CDG','ницца':'NCE','канн':'CEQ','лион':'LYS','марсель':'MRS','тулуза':'TLS','бордо':'BOD','нант':'NTE','страсбург':'SXB','лиль':'LIL','женева':'GVA','цюрих':'ZRH','берн':'BRN','базель':'BSL','люцерн':'LQT','интерлакен':'IJT','милан':'MXP','рим':'FCO','венеция':'VCE','флоренция':'FLR','неаполь':'NAP','болонья':'BLQ','турин':'TRN','бари':'BRI','палермо':'PMO','кальяри':'CAG','ольбия':'OLB','катания':'CTA','сардиния':'CAG','сицилия':'PMO','амстердам':'AMS','роттердам':'RTM','эйндховен':'EIN','брюссель':'BRU','антверпен':'ANR','льёж':'LGG','люксембург':'LUX','копенгаген':'CPH','архус':'AAR','биллунд':'BLL','стокгольм':'ARN','гётеборг':'GOT','мальмё':'MMX','осло':'OSL','берген':'BGO','тронхейм':'TRD','ставангер':'SVG','тромсё':'TOS','хельсинки':'HEL','таллин':'TLL','рига':'RIX','вильнюс':'VNO','каunas':'KUN','мюнхен':'MUC','берлин':'BER','франкфурт':'FRA','гамбург':'HAM','дюссельдорф':'DUS','кёльн':'CGN','штутгарт':'STR','лейпциг':'LEJ','дрезден':'DRS','нюрнберг':'NUE','ганновер':'HAJ','бремен':'BRE','казань':'KZN','уфа':'UFA','иж
