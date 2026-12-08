@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Новые горизонты</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{font-family:-apple-system,sans-serif;background:#0a0e27;color:#fff;padding:40px 20px;text-align:center}
+h1{font-size:32px;margin-bottom:20px}
+p{font-size:18px;color:#94A3B8;margin-bottom:30px}
+button{padding:16px 32px;border-radius:16px;border:none;background:linear-gradient(135deg,#00d4ff,#7b2ff7);color:#fff;font-size:18px;font-weight:600;cursor:pointer}
+.footer{margin-top:60px;font-size:12px;color:#64748B}
+</style>
+</head>
+<body>
+<h1>🎉 Сайт работает!</h1>
+<p>Новые горизонты — приложение для переезда</p>
+<button onclick="alert('Всё готово!')">Нажми меня</button>
+<div class="footer">
+Исполнитель: Самозанятый Михлин Максим Дмитриевич, ИНН 781626043404<br>
+Почта: mihlinmaksim2811@gmail.com<br>
+<a href="#" style="color:#00d4ff" onclick="alert('Оферта: 490₽ через Robokassa')">Публичная оферта</a>
+</div>
+<script>
+const tg=window.Telegram.WebApp;
+tg.expand();
+tg.ready();
+</script>
+</body>
+</html>
