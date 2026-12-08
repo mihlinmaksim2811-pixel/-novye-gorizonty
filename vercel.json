@@ -1,0 +1,8 @@
+{
+  "buildCommand": "echo no-build",
+  "installCommand": "echo no-install",
+  "outputDirectory": ".",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" }
+  ]
+}
