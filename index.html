@@ -1058,5 +1058,55 @@ function renderCL(items){
   c.innerHTML='';
   let done=0;
   items.forEach(item=>{
-    if(item.done)done++;
-    const d=docu
+    if(item.done)    const d=document.createElement('div');
+    d.className='ck-item'+(item.done?' done':'');
+    d.innerHTML='<div class="ck-check">'+(item.done?'✓':'')+'</div><div class="ck-text">'+item.text+'</div>';
+    d.onclick=()=>toggleCL(items,item.id);
+    c.appendChild(d);
+  });
+  const total=items.length;
+  document.getElementById('pf').style.width=(done/total*100)+'%';
+  document.getElementById('pt').innerText=done+' из '+total;
+}
+
+async function toggleCL(items,id){
+  const item=items.find(i=>i.id===id);
+  if(item){
+    item.done=!item.done;
+    await sc('nh_cl',JSON.stringify(items));
+    renderCL(items);
+    tg.HapticFeedback?.impactOccurred('light');
+  }
+}
+
+async function loadCL(){
+  const s=await gc('nh_cl');
+  let items=['Загранпаспорт (срок > 6 мес)','Виза / безвизовый режим','Билеты туда-обратно','Бронь жилья на 1-2 недели','Страховка путешественника','Копии документов в облаке','Банковская карта (UnionPay/крипта)','eSIM или местная симка','Перевод документов (апостиль)','Регистрация по месту жительства','Открытие местного счёта','Поиск работы / удалёнка','Изучение языка (база)','Знакомства и комьюнити','План Б (возврат)'].map((t,i)=>({id:i,text:t,done:false}));
+  if(s){try{items=JSON.parse(s)}catch(e){}}
+  renderCL(items);
+}
+
+document.addEventListener('DOMContentLoaded',async()=>{
+  updateUserName();
+  setTimeout(updateUserName,500);
+  const hdrTitle=document.getElementById('hdr-title');
+  if(hdrTitle){
+    hdrTitle.addEventListener('click',handleHeaderClick);
+  }
+  try{
+    const p=await gc('nh_p');const f=await gc('nh_ef');const psy=await gc('nh_psy');
+    ipa=p==='true';efu=f==='true';psyUsed=psy==='true';
+  }catch(e){}
+  const statusEl=document.getElementById('profile-status');
+  const drawerStatusEl=document.getElementById('drawer-user-status');
+  if(ipa){
+    statusEl.innerHTML='<span style="color:var(--green);font-weight:bold">Premium 👑</span>';
+    drawerStatusEl.innerHTML='<span style="color:var(--green);font-weight:bold">Premium 👑</span>';
+  }
+  loadCL();
+  if(ipa)useu();
+  ueu();
+});
+</script>
+</body>
+</html>
